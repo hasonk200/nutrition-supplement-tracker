@@ -4,229 +4,241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>補給手帳 · 營養補充品追蹤</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230b6f60'/%3E%3Crect x='20' y='9' width='24' height='9' rx='3' fill='%23fff'/%3E%3Crect x='16' y='21' width='32' height='35' rx='9' fill='%23fff'/%3E%3Cpath d='M16 40h32v7a9 9 0 0 1-9 9H25a9 9 0 0 1-9-9z' fill='%23e0831f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#e9f1f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1717" media="(prefers-color-scheme: dark)">
 <style>
+  /* 設計：每樣補充品係一個藥樽，入面淨低幾多就有幾高；頂部一排藥板，食咗嗰粒會撳穿。
+     冷白底（藥房嘅白）襯藥丸嘅顏色。成版用圓體，同膠囊一樣冇尖角。最細字 12px。 */
   :root{
-    --paper:#F6F1E6; --paper-deep:#EDE5D2; --card:#FCFAF3;
-    --ink:#22382E; --ink-soft:#5C6B60; --line:#D8CFBB; --line-soft:#E4DCC9;
-    --accent:#C0762C; --danger:#A6402F;
-    --serif:'Noto Serif TC',serif; --sans:'Noto Sans TC',sans-serif;
+    color-scheme:light;
+    --bg:#e9f1f1; --card:#ffffff; --fill:#f1f6f6; --foil-a:#f7fafa; --foil-b:#cfdcde;
+    --ink:#12302e; --ink-soft:#4a625f; --line:#cddbdb; --line-soft:#e1eaea;
+    --main:#0b6f60; --on-main:#ffffff; --main-soft:#d7ede8;
+    --warn:#9a4f00; --warn-soft:#ffecd2; --danger:#ad3324; --danger-soft:#fbe3df;
+    --font:'Chiron GoRound TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;
+    --scrim:rgba(10,32,31,.45);
   }
-  *{ margin:0; padding:0; box-sizing:border-box; }
+  @media (prefers-color-scheme:dark){
+    :root{
+      color-scheme:dark;
+      --bg:#0b1717; --card:#142424; --fill:#1b2f2f; --foil-a:#2b4141; --foil-b:#1a2d2e;
+      --ink:#e9f3f1; --ink-soft:#a3b9b5; --line:#2c4343; --line-soft:#223636;
+      --main:#62d0ba; --on-main:#06251f; --main-soft:#17413a;
+      --warn:#f5b65c; --warn-soft:#3d2c10; --danger:#f29a8c; --danger-soft:#421f1a;
+      --scrim:rgba(2,10,10,.66);
+    }
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html{ -webkit-text-size-adjust:100%; }
-  body{
-    background:var(--paper); color:var(--ink); font-family:var(--sans);
-    font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased;
-  }
-  body::after{
-    content:''; position:fixed; inset:0; pointer-events:none; z-index:2000; opacity:.045;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  }
-  .wrap{ max-width:900px; margin:0 auto; padding:52px 26px 110px; }
-  button{ font-family:inherit; cursor:pointer; }
+  body{ background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.6;
+        font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  button,input,select{ font:inherit; color:inherit; }
+  button{ cursor:pointer; }
+  svg.lucide{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2;
+              stroke-linecap:round; stroke-linejoin:round; }
+  :focus-visible{ outline:3px solid var(--main); outline-offset:2px; }
+  .wrap{ max-width:920px; margin:0 auto; padding:30px 24px 110px; }
 
-  /* ── 頁首 ───────────────────── */
-  header{ display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
-          padding-bottom:22px; border-bottom:2px solid var(--ink); }
-  h1{ font-family:var(--serif); font-weight:700; font-size:clamp(28px,5vw,40px);
-      letter-spacing:.14em; line-height:1.2; }
-  .sub{ margin-top:9px; font-size:11px; letter-spacing:.38em; color:var(--ink-soft);
-        text-transform:uppercase; }
-  .today{ text-align:right; font-family:var(--serif); }
-  .today .hd-big{ font-size:clamp(20px,3vw,26px); font-weight:600; }
-  .today .hd-sub{ font-size:12px; color:var(--ink-soft); letter-spacing:.15em; margin-top:3px; }
-  .sync-row{ display:flex; flex-direction:column; align-items:flex-end; gap:4px; margin-top:10px; font-family:var(--sans); }
-  .sync-btn{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px;
-             background:transparent; color:var(--ink-soft); padding:5px 10px; font-size:11.5px; letter-spacing:.04em; }
-  .sync-btn:hover{ border-color:var(--ink); color:var(--ink); }
-  .sync-btn svg{ width:13px; height:13px; }
-  .sync-status{ color:var(--ink-soft); font-size:10.5px; letter-spacing:.04em; }
+  /* 頁首 */
+  header{ display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:13px; }
+  .brand svg{ width:52px; height:52px; flex:none; }
+  h1{ font-weight:800; font-size:32px; line-height:1.15; letter-spacing:.02em; }
+  .sub{ font-size:14px; color:var(--ink-soft); }
+  .today{ display:flex; align-items:center; gap:18px; text-align:right; }
+  .hd-big{ font-size:22px; font-weight:800; line-height:1.2; }
+  .hd-sub{ font-size:13px; color:var(--ink-soft); }
+  .sync-row{ display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+  .sync-btn{ display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:0 15px; border:0; border-radius:999px;
+             background:var(--card); font-size:14px; font-weight:700; }
+  .sync-btn svg.lucide{ width:17px; height:17px; color:var(--main); }
+  .sync-status{ font-size:12px; color:var(--ink-soft); }
 
-  /* ── 摘要列 ─────────────────── */
-  .summary{ display:flex; flex-wrap:wrap; padding:20px 0 18px; border-bottom:1px solid var(--line); }
-  .stat{ padding-right:26px; margin-right:26px; border-right:1px solid var(--line); }
-  .stat:last-child{ border-right:none; margin-right:0; padding-right:0; }
-  .stat .num{ font-family:var(--serif); font-size:25px; font-weight:600; line-height:1.15;
-              font-variant-numeric:tabular-nums; }
-  .stat .num .unit{ font-size:14px; margin-left:2px; }
-  .stat .num .dim{ color:var(--line); font-weight:500; padding:0 2px; }
-  .stat.amber .num{ color:var(--accent); }
-  .stat .label{ font-size:11px; color:var(--ink-soft); letter-spacing:.14em; margin-top:3px; }
-  .dotrow{ display:flex; gap:5px; margin-top:6px; }
-  .d{ width:9px; height:9px; border-radius:50%; border:1.5px solid var(--line); }
-  .d.on{ background:var(--c); border-color:var(--c); }
+  /* 今日：一塊藥板 */
+  .summary{ margin-top:22px; border-radius:26px; background:var(--card); overflow:hidden; }
+  .now{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:24px; padding:20px 22px; }
+  .now .num{ font-size:56px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .now .num small{ font-size:26px; font-weight:700; color:var(--ink-soft); letter-spacing:0; }
+  .now .label{ margin-top:5px; font-size:14px; font-weight:700; color:var(--ink-soft); }
+  .pack{ display:flex; justify-content:space-evenly; gap:8px; padding:12px 10px; border-radius:20px; overflow-x:auto; scrollbar-width:none;
+         background:linear-gradient(135deg,var(--foil-a),var(--foil-b) 55%,var(--foil-a)); box-shadow:inset 0 0 0 1px var(--line); }
+  .pack::-webkit-scrollbar{ display:none; }
+  .cell{ flex:1 0 74px; max-width:120px; display:flex; flex-direction:column; align-items:center; gap:7px; padding:4px 2px;
+         border:0; border-radius:14px; background:none; font-size:12px; font-weight:700; line-height:1.3; }
+  .cell span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; text-wrap:balance; }
+  .pill{ position:relative; display:block; width:58px; height:30px; border-radius:15px; transform:rotate(-24deg); margin:12px 0 9px;
+         background:linear-gradient(90deg,var(--c) 50%,color-mix(in srgb,var(--c) 22%,#fff) 50%);
+         box-shadow:0 5px 9px -3px color-mix(in srgb,var(--c) 60%,#0a201f), inset 0 -5px 7px -3px rgba(0,0,0,.2); transition:transform .2s; }
+  .pill::after{ content:''; position:absolute; left:9px; right:9px; top:5px; height:6px; border-radius:3px; background:rgba(255,255,255,.55); }
+  .cell:hover .pill{ transform:rotate(-24deg) translateY(-2px); }
+  .cell.on .pill{ background:none; box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 55%,var(--ink-soft)); }
+  .cell.on .pill::after{ left:20px; right:auto; top:6px; width:17px; height:9px; border-radius:0; background:none; border:solid var(--main); border-width:0 0 3.5px 3.5px; transform:rotate(-24deg); }
+  .cell.on span{ color:var(--ink-soft); font-weight:500; }
+  .money{ display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); }
+  .stat{ padding:13px 8px 14px 22px; }
+  .stat+.stat{ border-left:1px solid var(--line-soft); }
+  .stat .num{ font-size:20px; font-weight:800; line-height:1.3; }
+  .stat .label{ font-size:13px; color:var(--ink-soft); }
 
-  /* ── 工具列 ─────────────────── */
-  .toolbar{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
-            gap:14px; margin:24px 0 4px; }
-  .cats{ display:flex; flex-wrap:wrap; gap:8px; }
-  .chip-btn{ display:inline-flex; align-items:center; gap:6px; padding:5px 13px;
-             border:1px solid var(--line); border-radius:999px; background:transparent;
-             color:var(--ink-soft); font-size:12px; letter-spacing:.04em; transition:.18s; }
-  .chip-btn .cdot{ width:8px; height:8px; border-radius:50%; flex:none; }
-  .chip-btn b{ font-weight:500; opacity:.65; }
-  .chip-btn:hover{ border-color:var(--ink); color:var(--ink); }
-  .chip-btn.sel{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
-  .add-btn{ display:inline-flex; align-items:center; gap:7px; background:var(--ink);
-            color:var(--paper); border:none; border-radius:999px; padding:9px 20px;
-            font-size:13.5px; letter-spacing:.1em; transition:.2s; }
-  .add-btn svg{ width:15px; height:15px; }
-  .add-btn:hover{ background:#152620; transform:translateY(-1px); box-shadow:0 6px 16px rgba(34,56,46,.28); }
+  /* 類別同新增 */
+  .toolbar{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin:22px 0 14px; }
+  .cats{ display:flex; flex-wrap:wrap; gap:8px; min-width:0; }
+  .chip-btn{ display:inline-flex; align-items:center; gap:7px; flex:none; min-height:40px; padding:0 15px; border:0; border-radius:999px;
+             background:var(--card); font-size:14px; font-weight:500; }
+  .cdot{ width:14px; height:8px; border-radius:4px; flex:none; }
+  .chip-btn b{ font-weight:700; color:var(--ink-soft); }
+  .chip-btn[data-cat=all] b{ color:inherit; }
+  .chip-btn.sel{ background:var(--ink); color:var(--bg); font-weight:700; }
+  .chip-btn.sel b{ color:inherit; }
+  .add-btn{ display:inline-flex; align-items:center; gap:7px; flex:none; min-height:46px; padding:0 20px 0 16px; border:0; border-radius:999px;
+            background:var(--main); color:var(--on-main); font-size:15px; font-weight:700; }
 
-  /* ── 品項清單（帳本列式） ───── */
-  .item{ position:relative; display:grid; grid-template-columns:1fr auto auto;
-         grid-template-areas:"main side actions"; gap:6px 22px;
-         padding:19px 16px 17px; border-bottom:1px solid var(--line); transition:background .2s; }
-  .item::before{ content:''; position:absolute; left:0; top:15px; bottom:15px; width:4px;
-                 border-radius:2px; background:var(--cat); }
-  .item:hover{ background:rgba(34,56,46,.04); }
-  .item.done{ opacity:.55; }
-  .item.done:hover{ background:transparent; }
-
-  .item-main{ grid-area:main; min-width:0; padding-left:4px; }
-  .row1{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
-  .name{ font-family:var(--serif); font-weight:600; font-size:17.5px; letter-spacing:.03em; }
-  .cat-tag{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px;
-            color:var(--ink-soft); letter-spacing:.08em; }
-  .cat-tag .cdot{ width:7px; height:7px; border-radius:50%; }
-  .meta{ font-size:12.5px; color:var(--ink-soft); margin:5px 0 11px;
-         font-variant-numeric:tabular-nums; }
-  .bar{ height:5px; background:var(--line-soft); border-radius:3px; overflow:hidden; }
-  .bar-fill{ height:100%; border-radius:3px; transition:width .55s cubic-bezier(.22,1,.3,1); }
-  .bar-info{ display:flex; justify-content:space-between; gap:6px 14px; flex-wrap:wrap;
-             font-size:11.5px; color:var(--ink-soft); margin-top:6px;
-             font-variant-numeric:tabular-nums; }
-
-  .item-side{ grid-area:side; display:flex; flex-direction:column; align-items:flex-end;
-              justify-content:center; text-align:right; min-width:96px; }
-  .big{ font-family:var(--serif); font-weight:700; font-size:30px; line-height:1;
-        font-variant-numeric:tabular-nums; }
-  .big.warn{ color:var(--accent); }
-  .big.txt{ font-size:19px; letter-spacing:.1em; }
-  .side-label{ font-size:11px; color:var(--ink-soft); margin-top:4px; max-width:120px;
-              line-height:1.45; letter-spacing:.03em; }
-
-  .item-actions{ grid-area:actions; display:flex; flex-direction:column; align-items:center;
-                 justify-content:center; gap:7px; }
-  .act-row{ display:flex; gap:6px; }
-  .take-btn{ position:relative; width:42px; height:42px; border-radius:50%;
-             border:1.5px solid var(--ink); background:transparent; color:var(--ink);
-             display:flex; align-items:center; justify-content:center; transition:.2s; }
-  .take-btn svg{ width:19px; height:19px; }
-  .take-btn:hover{ background:var(--ink); color:var(--paper); }
-  .take-btn.taken{ background:var(--ink); color:var(--paper); }
+  /* 每樣一個藥樽 */
+  #list{ display:grid; gap:12px; }
+  .item{ display:grid; grid-template-columns:84px minmax(0,1fr) auto; gap:4px 20px; align-items:center;
+         padding:18px 20px; border-radius:24px; background:var(--card); }
+  .bottle{ grid-row:1/3; width:78px; justify-self:center; }
+  .cap{ display:block; width:58px; height:17px; margin:0 auto; border-radius:6px 6px 3px 3px;
+        background:repeating-linear-gradient(90deg,var(--line) 0 2px,var(--fill) 2px 6px); box-shadow:inset 0 0 0 1.5px var(--line); }
+  .glass{ position:relative; height:88px; margin-top:3px; border-radius:15px 15px 18px 18px; overflow:hidden;
+          background:color-mix(in srgb,var(--cat) 15%,var(--card)); box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--cat) 62%,var(--ink)); }
+  .bar-fill{ position:absolute; inset:auto 2.5px 2.5px; height:0; border-radius:0 0 16px 16px;
+             background:color-mix(in srgb,var(--cat) 86%,#fff); transition:height .7s cubic-bezier(.22,1,.3,1); }
+  .tag{ position:absolute; inset:19px 11px auto; padding:6px 0 7px; border-radius:7px; background:var(--card); text-align:center; line-height:1; }
+  .big{ display:block; font-size:26px; font-weight:800; line-height:1; }
+  .tag small{ display:block; margin-top:3px; font-size:12px; font-weight:700; color:var(--ink-soft); }
+  .big.warn{ color:var(--warn); }
+  .big.txt{ font-size:17px; padding:9px 0; }
+  .item-main{ min-width:0; }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .row1{ display:flex; align-items:center; gap:4px 11px; flex-wrap:wrap; }
+  .name{ font-size:20px; font-weight:800; line-height:1.35; }
+  .cat-tag{ display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft); }
+  .side-label{ font-size:15px; font-weight:700; margin-top:1px; }
+  .side-label{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; }
+  .soon{ padding:1px 10px; border-radius:999px; background:var(--warn-soft); color:var(--warn); font-size:13px; font-weight:800; }
+  .meta,.bar-info{ font-size:13px; color:var(--ink-soft); }
+  .meta{ margin-top:6px; }
+  .meta span,.bar-info span{ white-space:nowrap; }
+  .bar-info{ display:flex; flex-wrap:wrap; gap:0 14px; }
+  .item-actions{ grid-row:1/3; grid-column:3; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .take-btn{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:76px; height:76px;
+             border:0; border-radius:26px; background:var(--main-soft); color:var(--main); font-size:13px; font-weight:800; transition:background .15s,color .15s; }
+  .take-btn svg.lucide{ width:26px; height:26px; stroke-width:2.6; }
+  .take-btn.taken{ background:var(--main); color:var(--on-main); }
+  .take-btn.repo{ background:var(--fill); color:var(--ink); }
   .take-btn.pulse{ animation:pop .38s ease; }
-  @keyframes pop{ 0%{transform:scale(.82)} 55%{transform:scale(1.1)} 100%{transform:scale(1)} }
-  .float{ position:absolute; left:50%; top:-4px; transform:translateX(-50%);
-          font-size:12.5px; font-weight:700; color:var(--accent); white-space:nowrap;
-          animation:floatUp .95s ease-out forwards; pointer-events:none; }
-  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,6px)} 25%{opacity:1}
-                      100%{opacity:0; transform:translate(-50%,-28px)} }
-  .icon-btn{ width:32px; height:32px; border-radius:9px; border:1px solid transparent;
-             background:transparent; color:var(--ink-soft); display:flex; align-items:center;
-             justify-content:center; transition:.18s; }
-  .icon-btn svg{ width:16px; height:16px; }
-  .icon-btn:hover{ border-color:var(--line); color:var(--ink); background:var(--card); }
+  @keyframes pop{ 0%{transform:scale(.86)} 55%{transform:scale(1.08)} 100%{transform:scale(1)} }
+  .float{ position:absolute; left:50%; top:-6px; font-size:14px; font-weight:800; color:var(--main); white-space:nowrap; pointer-events:none;
+          animation:floatUp .95s ease-out forwards; }
+  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,6px)} 25%{opacity:1} 100%{opacity:0; transform:translate(-50%,-28px)} }
+  .act-row{ display:flex; }
+  .icon-btn{ display:grid; place-items:center; width:40px; height:40px; border:0; border-radius:12px; background:none; color:var(--ink-soft); }
+  .icon-btn svg.lucide{ width:18px; height:18px; }
+  @media (hover:hover){ .icon-btn:hover{ background:var(--fill); color:var(--ink); } .chip-btn:not(.sel):hover,.sync-btn:hover{ background:var(--fill); } }
+  .item.done{ background:color-mix(in srgb,var(--card) 55%,var(--bg)); }
+  .item.done .name{ font-weight:700; color:var(--ink-soft); }
+  .confirm-bar{ grid-column:1/-1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding:12px 16px; border-radius:16px;
+                background:var(--danger-soft); font-size:14px; font-weight:500; }
+  .confirm-bar span{ flex:1 1 14em; }
+  .mini-btn{ min-height:40px; padding:0 18px; border:0; border-radius:999px; font-size:14px; font-weight:700; }
+  .mini-btn.danger{ background:var(--danger); color:var(--card); }
+  .mini-btn.ghost{ background:none; }
+  .done-divider{ margin:18px 4px 0; font-size:16px; font-weight:800; }
+  .dl-line{ display:none; }
 
-  /* 修正①：掃現有欄位（1/-1），唔會開隱形欄；手機版另行排去第 3 行 */
-  .confirm-bar{ grid-column:1/-1; grid-row:2; display:flex; align-items:center; gap:12px;
-                flex-wrap:wrap; background:#F2E2DA; border-left:3px solid var(--danger);
-                border-radius:6px; padding:9px 14px; margin-top:10px; font-size:13px; }
-  .mini-btn{ border:none; border-radius:6px; padding:5px 14px; font-size:12.5px; }
-  .mini-btn.danger{ background:var(--danger); color:#FCF8F2; }
-  .mini-btn.ghost{ background:transparent; color:var(--ink-soft); }
-  .mini-btn.ghost:hover{ color:var(--ink); }
+  .empty{ padding:56px 20px 60px; border-radius:26px; background:var(--card); text-align:center; }
+  .empty h3{ margin-top:22px; font-size:22px; font-weight:800; }
+  .empty p{ margin:6px 0 22px; color:var(--ink-soft); }
+  .empty-sub{ padding:44px 20px; border-radius:24px; background:var(--card); text-align:center; color:var(--ink-soft); }
+  footer{ margin-top:34px; text-align:center; font-size:13px; color:var(--ink-soft); }
 
-  .done-divider{ display:flex; align-items:center; gap:14px; margin:36px 0 2px;
-                 color:var(--ink-soft); font-size:11px; letter-spacing:.3em; }
-  .dl-line{ flex:1; border-top:1px dashed var(--line); }
-
-  /* ── 空狀態 ─────────────────── */
-  .empty{ text-align:center; padding:70px 20px 40px; }
-  .empty svg{ opacity:.9; }
-  .empty h3{ font-family:var(--serif); font-size:19px; letter-spacing:.12em; margin-top:22px; }
-  .empty p{ color:var(--ink-soft); font-size:13px; margin:8px 0 24px; }
-  .empty-sub{ text-align:center; padding:44px 20px; color:var(--ink-soft); font-size:13px; }
-
-  footer{ margin-top:52px; text-align:center; font-size:11px; color:var(--ink-soft);
-          letter-spacing:.12em; }
-
-  /* ── 抽屜表單 ───────────────── */
-  #overlay{ position:fixed; inset:0; background:rgba(34,56,46,.38); opacity:0;
-            pointer-events:none; transition:opacity .3s; z-index:40; }
+  /* 表單 */
+  #overlay{ position:fixed; inset:0; z-index:40; background:var(--scrim); opacity:0; pointer-events:none; transition:opacity .25s; }
   #overlay.on{ opacity:1; pointer-events:auto; }
-  #drawer{ position:fixed; top:0; right:0; bottom:0; width:min(440px,94vw);
-           background:var(--card); box-shadow:-14px 0 44px rgba(20,32,26,.22);
-           transform:translateX(105%); transition:transform .38s cubic-bezier(.22,1,.3,1);
-           z-index:50; display:flex; flex-direction:column; }
-  #drawer.on{ transform:none; }
-  .drawer-head{ display:flex; justify-content:space-between; align-items:center;
-                padding:22px 26px 16px; border-bottom:1px solid var(--line); }
-  .drawer-head h2{ font-family:var(--serif); font-size:20px; letter-spacing:.1em; }
-  .drawer-body{ flex:1; overflow-y:auto; padding:6px 26px 20px; }
-  .group{ display:flex; align-items:center; gap:12px; margin:26px 0 16px;
-          font-size:11.5px; letter-spacing:.3em; color:var(--ink-soft); }
-  .group::before,.group::after{ content:''; flex:1; height:1px; background:var(--line); }
-  .f{ margin-bottom:16px; }
-  .f-label{ display:block; font-size:12px; color:var(--ink-soft); letter-spacing:.1em;
-            margin-bottom:6px; }
-  .f-input{ width:100%; background:transparent; border:none;
-            border-bottom:1.5px solid var(--line); border-radius:0; padding:8px 2px;
-            font-size:15px; font-family:inherit; color:var(--ink); transition:border-color .2s; }
-  .f-input:focus{ outline:none; border-bottom-color:var(--ink); }
-  .f-input::placeholder{ color:#B9AF98; }
-  select.f-input{ border:1px solid var(--line); border-radius:9px; padding:9px 10px;
-                  appearance:auto; }
-  select.f-input:focus{ border-color:var(--ink); outline:none; }
-  .f-row{ display:flex; gap:18px; } .f-row>div{ flex:1; min-width:0; }
-  .hint{ font-size:11px; color:#A79D85; margin-top:4px; }
-  .f-err{ display:none; color:var(--danger); font-size:11.5px; margin-top:4px; }
+  #drawer{ position:fixed; z-index:50; inset:0 0 0 auto; width:min(460px,100vw); display:flex; flex-direction:column; background:var(--card);
+           border-radius:28px 0 0 28px; transform:translateX(103%); visibility:hidden; transition:transform .32s cubic-bezier(.22,1,.3,1),visibility 0s .32s; }
+  #drawer.on{ transform:none; visibility:visible; transition-delay:0s; }
+  #form{ display:contents; }
+  .drawer-head{ display:flex; justify-content:space-between; align-items:center; padding:20px 14px 8px 24px; }
+  .drawer-head h2{ font-size:24px; font-weight:800; }
+  .drawer-body{ flex:1; overflow-y:auto; padding:0 24px 20px; }
+  .group{ margin:20px 0 10px; padding-top:18px; border-top:1px solid var(--line); font-size:17px; font-weight:800; }
+  .group:first-child{ margin-top:4px; padding-top:0; border-top:0; }
+  .f{ margin-bottom:15px; }
+  .f-label{ display:block; margin-bottom:5px; font-size:14px; font-weight:700; }
+  .f-input{ width:100%; min-height:48px; padding:0 14px; border:1.5px solid var(--line); border-radius:14px; background:var(--fill); font-size:16px; }
+  .f-input:focus{ outline:none; border-color:var(--main); box-shadow:0 0 0 3px color-mix(in srgb,var(--main) 25%,transparent); }
+  .f-input::placeholder{ color:var(--ink-soft); opacity:.75; }
+  .f-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .f-row>div{ min-width:0; }
+  .hint{ margin-top:5px; font-size:13px; color:var(--ink-soft); line-height:1.5; }
+  .f-err{ display:none; margin-top:5px; font-size:13px; font-weight:700; color:var(--danger); }
   .dcats{ display:flex; flex-wrap:wrap; gap:8px; }
-  .dcat{ display:inline-flex; align-items:center; gap:6px; padding:6px 13px;
-         border:1px solid var(--line); border-radius:999px; background:transparent;
-         font-size:12.5px; color:var(--ink-soft); transition:.16s; }
-  .dcat .cdot{ width:8px; height:8px; border-radius:50%; }
-  .dcat:hover{ border-color:var(--ink); color:var(--ink); }
-  .dcat.sel{ color:var(--ink); font-weight:500; }
-  .drawer-foot{ display:flex; gap:12px; padding:16px 26px 22px; border-top:1px solid var(--line); }
-  .btn{ flex:1; border-radius:9px; padding:11px 0; font-size:14px; letter-spacing:.12em; }
-  .btn.solid{ background:var(--ink); color:var(--paper); border:none; }
-  .btn.solid:hover{ background:#152620; }
-  .btn.ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
-  .btn.ghost:hover{ color:var(--ink); border-color:var(--ink); }
+  .dcat{ display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:0 14px; border:1.5px solid var(--line); border-radius:999px; background:none; font-size:14px; font-weight:500; }
+  .dcat.sel{ font-weight:800; }
+  .drawer-foot{ display:grid; grid-template-columns:1fr 2fr; gap:10px; padding:14px 24px calc(18px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line); }
+  .btn{ min-height:50px; border:0; border-radius:999px; font-size:16px; font-weight:800; }
+  .btn.solid{ background:var(--main); color:var(--on-main); }
+  .btn.ghost{ background:var(--fill); }
 
-  /* ── Toast ──────────────────── */
-  #toast{ position:fixed; left:50%; bottom:30px; transform:translate(-50%,16px);
-          display:flex; align-items:center; gap:9px; background:var(--ink); color:var(--paper);
-          padding:11px 20px; border-radius:9px; font-size:13.5px; letter-spacing:.04em;
-          opacity:0; transition:.32s; z-index:99; pointer-events:none;
-          box-shadow:0 10px 26px rgba(34,56,46,.38); max-width:88vw; }
+  #toast{ position:fixed; z-index:99; left:50%; bottom:calc(26px + env(safe-area-inset-bottom,0px)); display:flex; align-items:center; gap:9px; width:max-content; max-width:calc(100vw - 32px);
+          padding:12px 20px; border-radius:999px; background:var(--ink); color:var(--bg); font-size:14px; font-weight:700; line-height:1.45;
+          opacity:0; transform:translate(-50%,16px); transition:.25s; pointer-events:none; }
   #toast.on{ opacity:1; transform:translate(-50%,0); }
-  #toast svg{ width:15px; height:15px; flex:none; }
 
-  /* ── RWD ────────────────────── */
   @media (max-width:640px){
-    .wrap{ padding:34px 18px 90px; }
-    header{ flex-direction:column; align-items:flex-start; gap:8px; }
-    .today{ text-align:left; }
-    .sync-row{ align-items:flex-start; }
-    .stat{ border:none; margin-right:0; padding-right:0; width:50%; margin-bottom:10px; }
-    .item{ grid-template-columns:1fr auto; grid-template-areas:"main main" "side actions"; }
-    .item-side{ align-items:flex-start; text-align:left; }
-    .item-actions{ justify-self:end; flex-direction:row; align-items:center; }
-    .confirm-bar{ grid-row:3; }   /* 修正①：手機版第 3 行，避開 side/actions */
+    .wrap{ padding:16px 14px 100px; }
+    header{ gap:10px; }
+    .brand svg{ width:44px; height:44px; }
+    h1{ font-size:26px; }
+    .sub{ display:none; }
+    .today{ display:contents; }
+    #today{ order:3; flex-basis:100%; display:flex; align-items:baseline; gap:10px; margin-top:6px; }
+    .now{ grid-template-columns:minmax(0,1fr); gap:14px; padding:18px 16px 16px; }
+    .now>div:first-child{ display:flex; align-items:baseline; gap:10px; }
+    .money{ grid-template-columns:1fr 1fr; }
+    .stat{ padding:11px 8px 11px 18px; }
+    .stat:nth-child(3){ border-left:0; }
+    .stat:nth-child(n+3){ border-top:1px solid var(--line-soft); }
+    .toolbar{ flex-direction:column-reverse; align-items:stretch; gap:12px; margin-top:16px; }
+    .cats{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding:2px 28px 2px 2px;
+           mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent); }
+    .cats::-webkit-scrollbar{ display:none; }
+    .confirm-bar span{ flex-basis:100%; }
+    .add-btn{ justify-content:center; min-height:50px; }
+    .item{ grid-template-columns:78px minmax(0,1fr) 68px; gap:0 14px; align-items:start; padding:16px 14px 12px; }
+    .bottle{ grid-row:1; width:74px; }
+    .item-main{ display:contents; }
+    .head{ grid-column:2; grid-row:1; }
+    .more{ grid-column:1/-1; grid-row:2; margin-top:10px; padding:10px 84px 0 2px; border-top:1px solid var(--line-soft); }
+    .meta{ margin-top:0; }
+    .item-actions{ display:contents; }
+    .take-btn{ grid-column:3; grid-row:1; width:68px; height:72px; border-radius:22px; }
+    .act-row{ grid-column:2/-1; grid-row:2; justify-self:end; margin-top:12px; }
+    .name{ font-size:19px; }
+    .side-label{ font-size:14px; }
+    #drawer{ inset:auto 0 0 0; width:auto; max-height:92dvh; border-radius:28px 28px 0 0; transform:translateY(103%); }
+    .drawer-head,.drawer-body{ padding-left:18px; } .drawer-body{ padding-right:18px; }
+    .drawer-foot{ padding-inline:18px; }
   }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none!important; transition:none!important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <div>
-      <h1>補給手帳</h1>
-      <div class="sub">Supplement Ledger · 營養補充品紀錄</div>
+    <div class="brand">
+      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#0b6f60"/><rect x="20" y="9" width="24" height="9" rx="3" fill="#fff"/><rect x="16" y="21" width="32" height="35" rx="9" fill="#fff"/><path d="M16 40h32v7a9 9 0 0 1-9 9H25a9 9 0 0 1-9-9z" fill="#e0831f"/></svg>
+      <div>
+        <h1>補給手帳</h1>
+        <div class="sub">營養補充品紀錄</div>
+      </div>
     </div>
     <div class="today">
       <div id="today"></div>
@@ -254,13 +266,13 @@
 <aside id="drawer">
   <div class="drawer-head">
     <h2 id="drawer-title">新增品項</h2>
-    <button class="icon-btn" id="btn-close" title="關閉"><i data-lucide="x"></i></button>
+    <button class="icon-btn" id="btn-close" title="關閉" aria-label="關閉"><i data-lucide="x"></i></button>
   </div>
   <form id="form" novalidate>
     <div class="drawer-body">
       <div class="group">基本資料</div>
       <div class="f">
-        <label class="f-label">品名</label>
+        <label class="f-label" for="f-name">品名</label>
         <input class="f-input" id="f-name" placeholder="例如：魚油 Omega-3" autocomplete="off">
         <div class="f-err" id="e-name"></div>
       </div>
@@ -272,11 +284,11 @@
       <div class="group">劑量與規格</div>
       <div class="f-row f">
         <div>
-          <label class="f-label">每份含量</label>
+          <label class="f-label" for="f-dose">每份含量</label>
           <input class="f-input" id="f-dose" type="number" min="0" step="any" placeholder="500">
         </div>
         <div>
-          <label class="f-label">含量單位</label>
+          <label class="f-label" for="f-dose-unit">含量單位</label>
           <select class="f-input" id="f-dose-unit">
             <option value="mg">mg</option><option value="g">g</option>
             <option value="mcg">mcg</option><option value="IU">IU</option>
@@ -287,12 +299,12 @@
       </div>
       <div class="f-row f">
         <div>
-          <label class="f-label">包裝數量</label>
+          <label class="f-label" for="f-qty">包裝數量</label>
           <input class="f-input" id="f-qty" type="number" min="1" step="any" placeholder="90">
           <div class="f-err" id="e-qty"></div>
         </div>
         <div>
-          <label class="f-label">包裝單位</label>
+          <label class="f-label" for="f-pack">包裝單位</label>
           <select class="f-input" id="f-pack">
             <option>顆</option><option>錠</option><option>膠囊</option><option>包</option>
             <option>匙</option><option>滴</option><option>軟糖</option><option>瓶</option>
@@ -300,7 +312,7 @@
         </div>
       </div>
       <div class="f">
-        <label class="f-label">每日用量（份數）</label>
+        <label class="f-label" for="f-daily">每日用量（份數）</label>
         <input class="f-input" id="f-daily" type="number" min="0" step="any" placeholder="1">
         <div class="hint">每天服用的份數，例如 1；隔天一顆可填 0.5，備存中可填 0</div>
         <div class="f-err" id="e-daily"></div>
@@ -309,24 +321,24 @@
       <div class="group">購買與服用</div>
       <div class="f-row f">
         <div>
-          <label class="f-label">價格（NT$）</label>
+          <label class="f-label" for="f-price">價格（NT$）</label>
           <input class="f-input" id="f-price" type="number" min="0" step="any" placeholder="650">
           <div class="f-err" id="e-price"></div>
         </div>
         <div>
-          <label class="f-label">購買日期</label>
+          <label class="f-label" for="f-purchase">購買日期</label>
           <input class="f-input" id="f-purchase" type="date">
           <div class="f-err" id="e-purchase"></div>
         </div>
       </div>
       <div class="f-row f">
         <div>
-          <label class="f-label">開始服用日期</label>
+          <label class="f-label" for="f-start">開始服用日期</label>
           <input class="f-input" id="f-start" type="date">
           <div class="hint">留空則以購買日計算</div>
         </div>
         <div>
-          <label class="f-label">已服用份數</label>
+          <label class="f-label" for="f-taken">已服用份數</label>
           <input class="f-input" id="f-taken" type="number" min="0" step="any" placeholder="0">
           <div class="f-err" id="e-taken"></div>
         </div>
@@ -339,23 +351,43 @@
   </form>
 </aside>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
 <script src="https://dicky-supplement-tracker-2026.web.app/firebase-config.js"></script>
 <script>
+/* ══════════ 圖示（Lucide，ISC 授權）══════════
+   放喺頁面入面，唔再由外面載入，冇網或者外面死機都見到掣。 */
+const ICONS = {
+  'cloud':'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />',
+  'plus':'<path d="M5 12h14" /> <path d="M12 5v14" />',
+  'x':'<path d="M18 6 6 18" /> <path d="m6 6 12 12" />',
+  'check':'<path d="M20 6 9 17l-5-5" />',
+  'rotate-ccw':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" />',
+  'pencil':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" />',
+  'trash-2':'<path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />',
+  'undo-2':'<path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />',
+  'log-out':'<path d="m16 17 5-5-5-5" /> <path d="M21 12H9" /> <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />',
+  'triangle-alert':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" />'
+};
+const lucide = { createIcons(){
+  document.querySelectorAll('i[data-lucide]').forEach(el => {
+    el.outerHTML = `<svg class="lucide" viewBox="0 0 24 24" aria-hidden="true">${ICONS[el.dataset.lucide] || ''}</svg>`;
+  });
+} };
+
 /* ══════════ 基礎資料 ══════════ */
 const CATS = [
-  { id:'vitamin',   name:'維生素',       color:'#C0762C' },
-  { id:'mineral',   name:'礦物質',       color:'#5E7F74' },
-  { id:'omega',     name:'魚油 / Omega', color:'#33586B' },
-  { id:'probiotic', name:'益生菌',       color:'#B56576' },
-  { id:'protein',   name:'蛋白 / 胺基酸', color:'#8A5A44' },
-  { id:'herbal',    name:'草本植物',     color:'#6B7A3A' },
-  { id:'enzyme',    name:'酵素 / 保健',  color:'#8A7E6F' },
-  { id:'other',     name:'其他',         color:'#4A4A44' },
+  { id:'vitamin',   name:'維生素',       color:'#E0831F' },
+  { id:'mineral',   name:'礦物質',       color:'#4F9384' },
+  { id:'omega',     name:'魚油 / Omega', color:'#2F6C94' },
+  { id:'probiotic', name:'益生菌',       color:'#CC5F78' },
+  { id:'protein',   name:'蛋白 / 胺基酸', color:'#A5603F' },
+  { id:'herbal',    name:'草本植物',     color:'#7A8F2F' },
+  { id:'enzyme',    name:'酵素 / 保健',  color:'#9A8358' },
+  { id:'other',     name:'其他',         color:'#5F6B70' },
 ];
 const KEY = 'supplement-ledger-v1';
 const SYNC_META_KEY = 'supplement-ledger-sync-meta-v1';
@@ -591,7 +623,7 @@ function seed(){
 /* ══════════ 渲染 ══════════ */
 function render(){
   renderToday(); renderSummary(); renderChips(); renderList();
-  if(window.lucide) lucide.createIcons();
+  lucide.createIcons();
 }
 
 function renderToday(){
@@ -623,15 +655,22 @@ function renderSummary(){
   let residual = 0;
   act.forEach(i => residual += Math.max(0, i.quantity - i.takenCount) * (i.quantity ? i.price / i.quantity : 0));
   const sp = spendStats();
-  const dots = act.slice(0,10).map(i =>
-    `<i class="d ${i.lastTakenDate===t?'on':''}" style="--c:${catOf(i).color}"></i>`).join('');
+  const cells = act.map(i => {
+    const on = i.lastTakenDate === t;
+    return `<button type="button" class="cell ${on?'on':''}" data-take="${i.id}" style="--c:${catOf(i).color}" aria-pressed="${on}"
+      title="${on ? '點一下可取消今日打卡' : '記錄今日已服用'}"><i class="pill" aria-hidden="true"></i><span>${esc(i.name)}</span></button>`;
+  }).join('');
   $('summary').innerHTML = `
-    <div class="stat"><div class="num">${act.length}<span class="unit">項</span></div><div class="label">服用中品項</div></div>
-    <div class="stat"><div class="num">${doneToday}<span class="dim">/</span>${act.length}</div>
-      <div class="label">今日已打卡</div>${dots ? `<div class="dotrow">${dots}</div>` : ''}</div>
-    <div class="stat"><div class="num">${fmtNT(residual)}</div><div class="label">庫存殘值</div></div>
-    <div class="stat amber"><div class="num">${fmtNT(sp.month)}</div><div class="label">本月支出</div></div>
-    <div class="stat"><div class="num">${fmtNT(sp.total)}</div><div class="label">累計支出</div></div>`;
+    ${act.length ? `<div class="now">
+      <div><div class="num">${doneToday}<small> / ${act.length}</small></div><div class="label">今日已打卡</div></div>
+      <div class="pack">${cells}</div>
+    </div>` : ''}
+    <div class="money">
+      <div class="stat"><div class="num">${act.length} 項</div><div class="label">服用中品項</div></div>
+      <div class="stat"><div class="num">${fmtNT(residual)}</div><div class="label">庫存殘值</div></div>
+      <div class="stat"><div class="num">${fmtNT(sp.month)}</div><div class="label">本月支出</div></div>
+      <div class="stat"><div class="num">${fmtNT(sp.total)}</div><div class="label">累計支出</div></div>
+    </div>`;
 }
 
 /* 修正④：chip 計數涵蓋 active + finished，同清單一致 */
@@ -662,17 +701,17 @@ function itemRow(it){
     bits.push(`每日 ${trimNum(it.dailyDose)} ${it.packUnit}${k.perUnit>0 ? '・NT$'+trimNum(k.perUnit*it.dailyDose) : ''}`);
 
   /* 右側摘要 */
-  let big, label, warn = false;
+  let big, label, unit = '', warn = false;
   if(active){
     if(k.remainDays !== null){
       warn = k.remainDays <= 10;
-      big = k.remainDays;
-      label = (warn ? '快用完 · ' : '') + (k.finishDate ? `約 ${fmtCN(k.finishDate)} 用完` : '剩餘天數');
+      big = k.remainDays; unit = '天';
+      label = (k.finishDate ? `約 ${fmtCN(k.finishDate)} 用完` : '剩餘天數');
     } else {
-      big = k.remain; label = `剩餘 ${it.packUnit} 數`;
+      big = trimNum(k.remain); unit = it.packUnit; label = `剩餘 ${it.packUnit} 數`;
     }
   } else {
-    big = '已用完';
+    big = '用完';
     label = it.finishedDate ? `${fmtCN(it.finishedDate)} 用畢` : `共追蹤 ${k.daysOn} 天`;
   }
 
@@ -683,32 +722,39 @@ function itemRow(it){
 
   return `
   <div class="item ${active?'':'done'}" data-id="${it.id}" style="--cat:${c.color}">
-    <div class="item-main">
-      <div class="row1">
-        <span class="name">${esc(it.name)}</span>
-        <span class="cat-tag"><i class="cdot" style="background:${c.color}"></i>${c.name}</span>
-      </div>
-      <div class="meta">${bits.join(' · ')}</div>
-      <div class="bar"><div class="bar-fill" data-w="${(k.pct*100).toFixed(1)}%" style="width:0;background:${c.color}"></div></div>
-      <div class="bar-info">
-        <span>已服 ${trimNum(it.takenCount)} / ${trimNum(it.quantity)}</span>
-        <span>${timeSpan}</span>
-        ${hist.length ? `<span>回購 ${hist.length} 次 · 累計 ${fmtNT(totalSpend)}</span>` : ''}
+    <div class="bottle" aria-hidden="true">
+      <i class="cap"></i>
+      <div class="glass">
+        <div class="bar-fill" data-h="${((1 - k.pct)*100).toFixed(1)}%"></div>
+        <div class="tag"><span class="big ${warn?'warn':''} ${active?'':'txt'}">${big}</span>${unit ? `<small>${unit}</small>` : ''}</div>
       </div>
     </div>
-    <div class="item-side">
-      <div class="big ${warn?'warn':''} ${active?'':'txt'}">${big}</div>
-      <div class="side-label">${label}</div>
+    <div class="item-main">
+      <div class="head">
+        <div class="row1">
+          <span class="name">${esc(it.name)}</span>
+          <span class="cat-tag"><i class="cdot" style="background:${c.color}"></i>${c.name}</span>
+        </div>
+        <div class="side-label">${active && k.remainDays !== null ? `<span class="sr">剩 ${big} 天，</span>` : ''}${warn ? '<span class="soon">快用完</span>' : ''}<span>${label}</span></div>
+      </div>
+      <div class="more">
+        <div class="meta">${bits.map(b => `<span>${b}</span>`).join(' · ')}</div>
+        <div class="bar-info">
+          <span>已服 ${trimNum(it.takenCount)} / ${trimNum(it.quantity)}</span>
+          <span>${timeSpan}</span>
+          ${hist.length ? `<span>回購 ${hist.length} 次 · 累計 ${fmtNT(totalSpend)}</span>` : ''}
+        </div>
+      </div>
     </div>
     <div class="item-actions">
       ${active
-        ? `<button class="take-btn ${takenToday?'taken':''}" data-act="take"
-             title="${takenToday ? '點一下可取消今日打卡' : '記錄今日已服用'}"><i data-lucide="check"></i></button>`
-        : `<button class="take-btn taken" data-act="repo" title="記錄回購（舊瓶存入歷史）">
-             <i data-lucide="rotate-ccw"></i></button>`}
+        ? `<button class="take-btn ${takenToday?'taken':''}" data-act="take" aria-pressed="${takenToday}"
+             title="${takenToday ? '點一下可取消今日打卡' : '記錄今日已服用'}"><i data-lucide="check"></i>${takenToday ? '已服' : '服用'}</button>`
+        : `<button class="take-btn repo" data-act="repo" title="記錄回購（舊瓶存入歷史）">
+             <i data-lucide="rotate-ccw"></i>回購</button>`}
       <div class="act-row">
-        <button class="icon-btn" data-act="edit" title="編輯"><i data-lucide="pencil"></i></button>
-        <button class="icon-btn" data-act="del" title="刪除"><i data-lucide="trash-2"></i></button>
+        <button class="icon-btn" data-act="edit" title="編輯" aria-label="編輯 ${esc(it.name)}"><i data-lucide="pencil"></i></button>
+        <button class="icon-btn" data-act="del" title="刪除" aria-label="刪除 ${esc(it.name)}"><i data-lucide="trash-2"></i></button>
       </div>
     </div>
     ${confirmId === it.id ? `
@@ -728,10 +774,10 @@ function renderList(){
       <div class="empty">
         <svg width="130" height="66" viewBox="0 0 130 66" fill="none"
              style="transform:rotate(-7deg)">
-          <rect x="8" y="20" width="114" height="26" rx="13" stroke="#22382E" stroke-width="2.2"/>
-          <line x1="65" y1="20" x2="65" y2="46" stroke="#22382E" stroke-width="2.2"/>
-          <path d="M26 33h1M38 33h1M50 33h1" stroke="#C0762C" stroke-width="4" stroke-linecap="round"/>
-          <path d="M80 33h1M92 33h1M104 33h1" stroke="#5E7F74" stroke-width="4" stroke-linecap="round"/>
+          <rect x="8" y="20" width="114" height="26" rx="13" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="65" y1="20" x2="65" y2="46" stroke="currentColor" stroke-width="2.2"/>
+          <path d="M26 33h1M38 33h1M50 33h1" stroke="#E0831F" stroke-width="4" stroke-linecap="round"/>
+          <path d="M80 33h1M92 33h1M104 33h1" stroke="#4F9384" stroke-width="4" stroke-linecap="round"/>
         </svg>
         <h3>手帳還是空的</h3>
         <p>把你正在吃的營養補充品記進來，<br>追蹤剩餘量、花費與回購時間。</p>
@@ -752,7 +798,7 @@ function renderList(){
 
   /* 進度條生長動畫 */
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    listEl.querySelectorAll('.bar-fill').forEach(el => el.style.width = el.dataset.w);
+    listEl.querySelectorAll('.bar-fill').forEach(el => el.style.height = el.dataset.h);
   }));
 }
 
@@ -761,7 +807,7 @@ function toast(msg, icon = 'check'){
   const el = $('toast');
   el.innerHTML = `<i data-lucide="${icon}"></i><span>${esc(msg)}</span>`;
   el.classList.add('on');
-  if(window.lucide) lucide.createIcons();
+  lucide.createIcons();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
@@ -849,13 +895,22 @@ function repurchase(it){
   }
 });
 
+/* 藥板：撳一粒＝撳嗰樣嘅「服用」 */
+$('summary').addEventListener('click', e => {
+  const b = e.target.closest('[data-take]');
+  const it = b && items.find(x => x.id === b.dataset.take);
+  if(!it) return;
+  toggleTake(it);
+  $('summary').querySelector(`[data-take="${it.id}"]`)?.focus({ preventScroll:true });
+});
+
 /* 分類篩選 */
  $('cats').addEventListener('click', e => {
   const b = e.target.closest('[data-cat]');
   if(!b) return;
   filter = b.dataset.cat;
   renderChips(); renderList();
-  if(window.lucide) lucide.createIcons();
+  lucide.createIcons();
 });
 
 /* ══════════ 抽屜表單 ══════════ */
